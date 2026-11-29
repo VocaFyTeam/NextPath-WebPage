@@ -24,6 +24,7 @@ export class TestResultAssembler {
             answers: entity.answers
         };
         if (entity.id) resource.id = entity.id;
+        if (entity.assessmentVersionId) resource.assessmentVersionId = entity.assessmentVersionId;
         return resource;
     }
 }
