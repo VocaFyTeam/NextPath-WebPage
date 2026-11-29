@@ -30,7 +30,8 @@
     "reports": "Reports & Analytics",
     "resources": "Vocational resources",
     "findPsychologist": "Find a psychologist",
-    "receivedRequests": "Received requests"
+    "receivedRequests": "Received requests",
+    "aiTests": "Create tests with AI"
   },
   "notFound": {
     "title": "Page not found",
@@ -354,8 +355,8 @@
     "suggestionNone": "All your students are progressing normally. Keep supporting their vocational process.",
     "lowCount": "no students with low participation | 1 student with low participation | {n} students with low participation",
     "inconsistentCount": "none with inconsistent answers | 1 with inconsistent answers | {n} with inconsistent answers",
-    "apiWarningTitle": "The Fake API is missing the psychologist data",
-    "apiWarning": "These endpoints could not be read: {endpoints}. Replace server/db.json with the new version and restart \"npm run server\" (if you use the Render API, upload the new db.json there)."
+    "apiWarningTitle": "Some of your students' data could not be loaded",
+    "apiWarning": "These endpoints could not be read: {endpoints}. Check your connection and try again; if it persists, contact the API administrator."
   },
   "monitoring": {
     "students": "Students",
@@ -442,7 +443,21 @@
     "note": "Message (optional)",
     "defaultNote": "Here is a resource for you:",
     "send": "Share",
-    "shared": "Resource shared with {name}"
+    "shared": "Resource shared with {name}",
+    "upload": "Upload resource",
+    "uploadTitle": "Upload a resource",
+    "fieldTitle": "Title",
+    "fieldCategory": "Category",
+    "fieldDescription": "Description (optional)",
+    "fieldFile": "File (PDF, Office, text, image, audio or video, max 10 MB)",
+    "fileTooLarge": "The file is larger than 10 MB.",
+    "uploaded": "Resource published. Only your linked students will see it.",
+    "delete": "Delete",
+    "deleteNamed": "Delete {title}",
+    "deleteConfirm": "Delete \"{title}\"? Your students will no longer see it.",
+    "deleted": "Resource deleted",
+    "studentTitle": "My psychologist's resources",
+    "studentEmpty": "Resources published by your linked psychologist will appear here."
   },
   "linking": {
     "requestStatus": {
@@ -559,5 +574,63 @@
       "generic": "The operation could not be completed.",
       "load": "We could not load your links. Make sure the NextPath API is running."
     }
+  },
+  "aiTests": {
+    "title": "Create tests with AI",
+    "subtitle": "Describe the test you need. The AI proposes a draft that you review, edit and approve before any student sees it.",
+    "newTest": "New test",
+    "myDrafts": "Drafts",
+    "myPublished": "Published",
+    "none": "You have no tests yet.",
+    "status": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "objective": "Test objective",
+    "objectivePlaceholder": "E.g. identify interests in health careers",
+    "area": "Area of interest",
+    "areaPlaceholder": "E.g. health sciences",
+    "questionCount": "Number of questions",
+    "characteristics": "Characteristics",
+    "characteristicsPlaceholder": "E.g. simple language, everyday situations",
+    "chatTitle": "Assistant",
+    "chatEmpty": "Fill in the objective and press Generate. Then ask for changes in the chat.",
+    "chatPlaceholder": "Ask for changes: \"make the questions shorter\"…",
+    "generate": "Generate draft",
+    "send": "Send",
+    "generating": "The AI is preparing the draft…",
+    "you": "You",
+    "assistant": "AI",
+    "editor": "Test review",
+    "readOnly": "This test is already published. You can change which students it is assigned to.",
+    "testTitle": "Title",
+    "description": "Description",
+    "instructions": "Instructions",
+    "duration": "Duration (minutes)",
+    "question": "Question {n}",
+    "option": "Option",
+    "addQuestion": "Add question",
+    "addOption": "Add option",
+    "remove": "Remove",
+    "areas": {
+      "artistic": "Artistic",
+      "social": "Social",
+      "investigative": "Investigative",
+      "enterprising": "Enterprising",
+      "conventional": "Conventional"
+    },
+    "resultsGuide": "Results interpretation",
+    "save": "Save draft",
+    "saved": "Draft saved",
+    "approve": "Approve and publish",
+    "assign": "Assign students",
+    "assignTitle": "Assign \"{title}\"",
+    "assignHint": "Only your linked students can receive the test.",
+    "noStudents": "You have no linked students yet.",
+    "published": "Test published and assigned",
+    "deleteDraft": "Delete draft",
+    "deleteConfirm": "Delete the draft \"{title}\"?",
+    "deleted": "Draft deleted",
+    "incomplete": "Fill in the title and at least 3 questions with 2 options each."
   }
 }

@@ -4,7 +4,8 @@ import { assetPath, assetUrl } from '../../../shared/infrastructure/asset-url.js
 export class VocationalResource {
 
     constructor({
-                    id = null, title = '', category = '', description = '', coverUrl = '', fileUrl = '', updatedAt = '', psychologistId = null
+                    id = null, title = '', category = '', description = '', coverUrl = '', fileUrl = '', updatedAt = '', psychologistId = null,
+                    fileName = null, contentType = null, fileSizeBytes = null
                 } = {}) {
         this.id = id;
         this.title = title;
@@ -14,6 +15,32 @@ export class VocationalResource {
         this.fileUrl = assetUrl(fileUrl);
         this.updatedAt = updatedAt;
         this.psychologistId = psychologistId;
+        this.fileName = fileName;
+        this.contentType = contentType;
+        this.fileSizeBytes = fileSizeBytes;
+    }
+
+    static get categories() {
+        return ['Guía', 'Lectura recomendada', 'Ficha de trabajo', 'Presentación', 'Video', 'Otro'];
+    }
+
+    static get acceptedFiles() {
+        return '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.txt,.csv,.png,.jpg,.jpeg,.mp3,.mp4';
+    }
+
+    static get maxFileBytes() {
+        return 10 * 1024 * 1024;
+    }
+
+    isOwnedBy(psychologistId) {
+        return String(this.psychologistId) === String(psychologistId);
+    }
+
+    get formattedSize() {
+        if (!this.fileSizeBytes) return '';
+        return this.fileSizeBytes >= 1024 * 1024
+            ? `${(this.fileSizeBytes / (1024 * 1024)).toFixed(1)} MB`
+            : `${Math.max(1, Math.round(this.fileSizeBytes / 1024))} KB`;
     }
 
     get formattedUpdatedAt() {
@@ -31,6 +58,6 @@ export class VocationalResource {
 
     toAttachment() {
         // Stored without the base path so it works both locally and in GitHub Pages.
-        return { resourceId: this.id, title: this.title, coverUrl: assetPath(this.coverUrl), fileUrl: assetPath(this.fileUrl) };
+        return { resourceId: this.id, title: this.title, fileName: this.fileName, coverUrl: assetPath(this.coverUrl), fileUrl: assetPath(this.fileUrl) };
     }
 }

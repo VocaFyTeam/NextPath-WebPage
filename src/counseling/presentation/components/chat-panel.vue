@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
+import { openFile } from '../../../shared/infrastructure/protected-file.js';
 
 /**
  * Chat area shared by the student (mock-up 11) and psychologist (mock-up 16) views.
@@ -54,10 +55,11 @@ const formatTime = iso => new Date(iso).toLocaleString([], { day: '2-digit', mon
         <div class="bubble" :title="formatTime(message.sentAt)">
           <span v-if="message.text">{{ message.text }}</span>
           <div v-if="message.attachment" class="attachment">
-            <img :src="message.attachment.coverUrl" alt="" class="attachment__cover" />
+            <img v-if="message.attachment.coverUrl" :src="message.attachment.coverUrl" alt="" class="attachment__cover" />
             <div class="attachment__body">
               <strong>{{ message.attachment.title }}</strong>
-              <a :href="message.attachment.fileUrl" download target="_blank" rel="noopener" class="attachment__download">
+              <a :href="message.attachment.fileUrl" download target="_blank" rel="noopener" class="attachment__download"
+                 @click.prevent="openFile(message.attachment.fileUrl, message.attachment.fileName)">
                 {{ $t('resources.download') }}
               </a>
             </div>

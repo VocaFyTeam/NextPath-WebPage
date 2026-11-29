@@ -20,7 +20,7 @@ export class StudentOverviewAssembler {
      * @returns {StudentOverview[]} In the order the psychologist registered them.
      */
     static toEntitiesFromResponses({ profiles, students, results, tasks, favorites }, totalTests) {
-        const users = new Map(extractResources(students, 'users').map(user => [String(user.id), user]));
+        const users = new Map(extractResources(students, 'users').map(user => [String(user.profileId ?? user.id), user]));
         const allResults = TestResultAssembler.toEntitiesFromResponse(results);
         const allTasks = extractResources(tasks, 'tasks');
         const allFavorites = extractResources(favorites, 'favorites');

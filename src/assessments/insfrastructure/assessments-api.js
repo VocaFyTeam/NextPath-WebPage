@@ -56,6 +56,22 @@ export class AssessmentsApi extends BaseApi {
     }
 
 
+    generateTestDraft(resource) {
+        return this.http.post(`${testsEndpointPath}/drafts/generate`, resource);
+    }
+
+    updateTestDraft(id, resource) {
+        return this.#testsEndpoint.update(id, resource);
+    }
+
+    publishTest(id, studentIds) {
+        return this.http.post(`${testsEndpointPath}/${id}/publication`, { studentIds });
+    }
+
+    deleteTest(id) {
+        return this.#testsEndpoint.delete(id);
+    }
+
     getCareerProfiles() {
         return this.#careersEndpoint.getAll();
     }

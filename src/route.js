@@ -8,7 +8,8 @@ import { psychologistCounselingRoutes, studentCounselingRoutes } from './counsel
 import { studentCommunityRoutes } from './community/presentation/community-routes.js';
 import { studentTasksRoutes } from './tasks/presentation/tasks-routes.js';
 import { psychologistMonitoringRoutes } from './monitoring/presentation/monitoring-routes.js';
-import { psychologistResourcesRoutes } from './resources/presentation/resources-routes.js';
+import { psychologistResourcesRoutes, studentResourcesRoutes } from './resources/presentation/resources-routes.js';
+import { psychologistTestBuilderRoutes } from './assessments/presentation/test-builder-routes.js';
 import { psychologistLinkingRoutes, studentLinkingRoutes } from './linking/presentation/linking-routes.js';
 import { authenticationGuard } from './iam/infrastructure/authentication.guard.js';
 
@@ -34,7 +35,8 @@ const routes = [
             ...studentTasksRoutes,
             ...studentCounselingRoutes,
             ...studentLinkingRoutes,
-            ...studentCommunityRoutes
+            ...studentCommunityRoutes,
+            ...studentResourcesRoutes
         ]
     },
 
@@ -48,7 +50,8 @@ const routes = [
             ...psychologistMonitoringRoutes,
             ...psychologistCounselingRoutes,
             ...psychologistLinkingRoutes,
-            ...psychologistResourcesRoutes
+            ...psychologistResourcesRoutes,
+            ...psychologistTestBuilderRoutes
         ]
     },
     { path: '/dashboard', redirect: { name: 'psychologist-home' } },

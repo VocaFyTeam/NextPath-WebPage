@@ -1,7 +1,7 @@
 
 const BASE = import.meta.env.BASE_URL || '/';
 
-const isExternal = path => /^(https?:|data:|blob:|\/\/)/i.test(path);
+const isExternal = path => /^(https?:|data:|blob:|\/\/|\/api\/)/i.test(path);
 
 export function assetUrl(path) {
     if (!path || isExternal(path)) return path;

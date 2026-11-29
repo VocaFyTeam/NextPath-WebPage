@@ -30,7 +30,8 @@
     "reports": "Reporte y Analítica",
     "resources": "Recursos vocacionales",
     "findPsychologist": "Buscar psicólogo",
-    "receivedRequests": "Solicitudes recibidas"
+    "receivedRequests": "Solicitudes recibidas",
+    "aiTests": "Crear tests con IA"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -354,8 +355,8 @@
     "suggestionNone": "Todos tus estudiantes avanzan con normalidad. Sigue acompañando su proceso vocacional.",
     "lowCount": "ningún alumno con baja participación | 1 alumno con baja participación | {n} alumnos con baja participación",
     "inconsistentCount": "ninguno con respuestas inconsistentes | 1 con respuestas inconsistentes | {n} con respuestas inconsistentes",
-    "apiWarningTitle": "La Fake API no tiene los datos del psicólogo",
-    "apiWarning": "No se pudieron leer: {endpoints}. Reemplaza server/db.json por la versión nueva y reinicia \"npm run server\" (si usas la API de Render, sube ahí el nuevo db.json)."
+    "apiWarningTitle": "No se pudieron cargar todos los datos de tus alumnos",
+    "apiWarning": "No se pudieron leer: {endpoints}. Revisa tu conexión e inténtalo de nuevo; si persiste, contacta al administrador de la API."
   },
   "monitoring": {
     "students": "Estudiantes",
@@ -442,7 +443,21 @@
     "note": "Mensaje (opcional)",
     "defaultNote": "Te comparto este recurso:",
     "send": "Compartir",
-    "shared": "Recurso compartido con {name}"
+    "shared": "Recurso compartido con {name}",
+    "upload": "Subir recurso",
+    "uploadTitle": "Subir un recurso",
+    "fieldTitle": "Título",
+    "fieldCategory": "Categoría",
+    "fieldDescription": "Descripción (opcional)",
+    "fieldFile": "Archivo (PDF, Office, texto, imagen, audio o video, máx. 10 MB)",
+    "fileTooLarge": "El archivo supera los 10 MB.",
+    "uploaded": "Recurso publicado. Solo lo verán tus alumnos vinculados.",
+    "delete": "Eliminar",
+    "deleteNamed": "Eliminar {title}",
+    "deleteConfirm": "¿Eliminar \"{title}\"? Tus alumnos dejarán de verlo.",
+    "deleted": "Recurso eliminado",
+    "studentTitle": "Recursos de mi psicólogo",
+    "studentEmpty": "Cuando tu psicólogo vinculado publique recursos, aparecerán aquí."
   },
   "linking": {
     "requestStatus": {
@@ -559,5 +574,63 @@
       "generic": "No se pudo completar la operación.",
       "load": "No pudimos cargar tus vinculaciones. Verifica que la API de NextPath esté en ejecución."
     }
+  },
+  "aiTests": {
+    "title": "Crear tests con IA",
+    "subtitle": "Describe el test que necesitas. La IA propone un borrador que revisas, editas y apruebas antes de que lo vea cualquier alumno.",
+    "newTest": "Nuevo test",
+    "myDrafts": "Borradores",
+    "myPublished": "Publicados",
+    "none": "Aún no tienes tests.",
+    "status": {
+      "draft": "Borrador",
+      "published": "Publicado"
+    },
+    "objective": "Objetivo del test",
+    "objectivePlaceholder": "Ej.: identificar intereses en carreras de salud",
+    "area": "Área de interés",
+    "areaPlaceholder": "Ej.: ciencias de la salud",
+    "questionCount": "Cantidad de preguntas",
+    "characteristics": "Características",
+    "characteristicsPlaceholder": "Ej.: lenguaje sencillo, situaciones cotidianas",
+    "chatTitle": "Asistente",
+    "chatEmpty": "Completa el objetivo y pulsa Generar. Luego pide cambios en el chat.",
+    "chatPlaceholder": "Pide cambios: «haz las preguntas más cortas»…",
+    "generate": "Generar borrador",
+    "send": "Enviar",
+    "generating": "La IA está preparando el borrador…",
+    "you": "Tú",
+    "assistant": "IA",
+    "editor": "Revisión del test",
+    "readOnly": "Este test ya está publicado. Puedes cambiar a qué alumnos está asignado.",
+    "testTitle": "Título",
+    "description": "Descripción",
+    "instructions": "Instrucciones",
+    "duration": "Duración (minutos)",
+    "question": "Pregunta {n}",
+    "option": "Opción",
+    "addQuestion": "Agregar pregunta",
+    "addOption": "Agregar opción",
+    "remove": "Quitar",
+    "areas": {
+      "artistic": "Artística",
+      "social": "Social",
+      "investigative": "Investigadora",
+      "enterprising": "Emprendedora",
+      "conventional": "Convencional"
+    },
+    "resultsGuide": "Interpretación de resultados",
+    "save": "Guardar borrador",
+    "saved": "Borrador guardado",
+    "approve": "Aprobar y publicar",
+    "assign": "Asignar alumnos",
+    "assignTitle": "Asignar \"{title}\"",
+    "assignHint": "Solo tus alumnos vinculados pueden recibir el test.",
+    "noStudents": "No tienes alumnos vinculados todavía.",
+    "published": "Test publicado y asignado",
+    "deleteDraft": "Eliminar borrador",
+    "deleteConfirm": "¿Eliminar el borrador \"{title}\"?",
+    "deleted": "Borrador eliminado",
+    "incomplete": "Completa el título y al menos 3 preguntas con 2 opciones cada una."
   }
 }

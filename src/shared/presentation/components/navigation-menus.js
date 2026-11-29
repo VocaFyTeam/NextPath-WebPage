@@ -13,6 +13,7 @@ export const studentMenu = [
     { section: 'psychologists', to: { name: 'find-psychologist' }, icon: 'pi pi-user', label: 'nav.findPsychologist' },
     { section: 'sessions', to: { name: 'student-sessions' }, icon: 'pi pi-user-plus', label: 'nav.sessions' },
     { section: 'messages', to: { name: 'student-messages' }, icon: 'pi pi-comment', label: 'nav.messages' },
+    { section: 'resources', to: { name: 'student-resources' }, icon: 'pi pi-folder-open', label: 'nav.resources' },
     { section: 'community', to: { name: 'community-forum' }, icon: 'pi pi-users', label: 'nav.community' }
 ];
 
@@ -24,5 +25,6 @@ export const psychologistMenu = [
     { section: 'reports', to: { name: 'group-report' }, icon: 'pi pi-id-card', label: 'nav.reports' },
     { section: 'sessions', to: { name: 'counseling-sessions' }, icon: 'pi pi-user-plus', label: 'nav.sessions' },
     { section: 'resources', to: { name: 'resource-library' }, icon: 'pi pi-book', label: 'nav.resources' },
+    { section: 'ai-tests', to: { name: 'ai-test-builder' }, icon: 'pi pi-sparkles', label: 'nav.aiTests' },
     { section: 'messages', to: { name: 'psychologist-messages' }, icon: 'pi pi-comment', label: 'nav.messages' }
 ];
