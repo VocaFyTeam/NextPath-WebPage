@@ -28,7 +28,9 @@
     "about": "About",
     "studentResults": "Student Results",
     "reports": "Reports & Analytics",
-    "resources": "Vocational resources"
+    "resources": "Vocational resources",
+    "findPsychologist": "Find a psychologist",
+    "receivedRequests": "Received requests"
   },
   "notFound": {
     "title": "Page not found",
@@ -67,8 +69,16 @@
       "invalidCredentials": "Wrong e-mail or password.",
       "signUpRequired": "Fill in every field. The password needs at least 6 characters.",
       "emailTaken": "An account with that e-mail already exists.",
-      "server": "We could not reach the server. Check that the Fake API is running."
-    }
+      "server": "We could not reach the server. Check that the Fake API is running.",
+      "passwordPolicy": "The password must be 12 to 72 characters long and contain a letter and a number.",
+      "profileRequired": "Complete your profile data (school and cycle, or license and specialty).",
+      "platformServer": "We could not reach the NextPath API. Make sure the backend is running."
+    },
+    "passwordHint": "At least 12 characters, with at least one letter and one number.",
+    "schoolOrUniversity": "School or university",
+    "currentCycle": "Current cycle or grade",
+    "professionalLicense": "Professional license",
+    "specialty": "Specialty or area of care"
   },
   "dashboard": {
     "greeting": "Hi, {name}!",
@@ -433,5 +443,121 @@
     "defaultNote": "Here is a resource for you:",
     "send": "Share",
     "shared": "Resource shared with {name}"
+  },
+  "linking": {
+    "requestStatus": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "assignmentStatus": {
+      "active": "Active",
+      "ended": "Ended"
+    },
+    "find": {
+      "title": "Find a psychologist",
+      "subtitle": "Choose the professional you want to start your support with. Your request only becomes a link when the psychologist accepts it.",
+      "available": "Available psychologists",
+      "search": "Search by name or specialty...",
+      "empty": "There are no psychologists with free slots right now. Please try again later.",
+      "noResults": "No psychologist matches your search.",
+      "noDescription": "This professional has not added a presentation yet.",
+      "slots": "{n} free slot(s)",
+      "license": "License {license}",
+      "request": "Request support",
+      "blockedActive": "You already have an active link.",
+      "blockedPending": "You already have a pending request.",
+      "blockedRejected": "This psychologist rejected your previous request. Choose another professional.",
+      "dialogTitle": "Support request",
+      "dialogIntro": "You will send a request to {name}. You can only have one pending request at a time.",
+      "messageLabel": "Message for the psychologist (optional)",
+      "messagePlaceholder": "Briefly tell them what you would like guidance on...",
+      "send": "Send request",
+      "sent": "Request sent",
+      "sentDetail": "{name} will review your request. You will see the answer here."
+    },
+    "status": {
+      "noneBadge": "No request",
+      "noneTitle": "You don't have a psychologist yet",
+      "noneDetail": "Browse the profiles below and send a support request.",
+      "pendingTitle": "Request sent to {name}",
+      "pendingDetail": "Sent on {date}. The psychologist has not answered yet.",
+      "activeTitle": "{name} is supporting you",
+      "activeDetail": "{specialty} · Active link since {date}.",
+      "rejectedTitle": "{name} did not accept your request",
+      "rejectedDetail": "You can look for another professional and send a new request.",
+      "cancel": "Cancel request",
+      "confirmCancel": "Do you want to cancel your pending request?",
+      "cancelled": "Request cancelled",
+      "end": "End link",
+      "confirmEnd": "Are you sure you want to end the link with {name}? Messages and new sessions will be disabled.",
+      "endReasonPrompt": "Reason (optional):",
+      "ended": "Link ended"
+    },
+    "requests": {
+      "title": "Received requests",
+      "subtitle": "Review students' requests and accept them according to your capacity.",
+      "pending": "Pending requests ({n})",
+      "empty": "You have no pending requests.",
+      "studentInfo": "{school} · Cycle {cycle}",
+      "sentOn": "Sent on {date}",
+      "accept": "Accept",
+      "reject": "Reject",
+      "confirmReject": "Reject {name}'s request?",
+      "accepted": "Request accepted: the student is now linked.",
+      "rejected": "Request rejected"
+    },
+    "students": {
+      "title": "Linked students ({n})",
+      "empty": "You have no linked students yet.",
+      "since": "Linked since {date}",
+      "confirmEnd": "End the link with {name}? A slot will be freed and messages and new sessions will be disabled."
+    },
+    "capacity": {
+      "title": "Capacity",
+      "label": "{active} of {max} students",
+      "slots": "You have {n} free slot(s). Students can see you as available.",
+      "full": "You reached your maximum capacity: you are not shown as available and cannot accept more students.",
+      "paused": "Requests paused: you are not shown as available even with free slots.",
+      "max": "Maximum capacity",
+      "save": "Save",
+      "saved": "Capacity updated",
+      "pause": "Pause requests",
+      "resume": "Resume requests",
+      "invalid": "The capacity must be between {min} and {max}.",
+      "belowActive": "The capacity cannot be lower than your {n} active students."
+    },
+    "profile": {
+      "title": "My public profile",
+      "description": "Presentation",
+      "descriptionPlaceholder": "Tell students how you work and how you can support them...",
+      "availability": "Published availability",
+      "availabilityPlaceholder": "E.g.: Monday to Friday, 3 to 6 p.m.",
+      "save": "Save profile",
+      "saved": "Profile updated"
+    },
+    "history": {
+      "title": "History",
+      "request": "Request to {name} ({date})",
+      "requestFrom": "Request from {name} ({date})",
+      "assignment": "Link with {name}: {from} – {to}"
+    },
+    "required": {
+      "title": "An active link is required",
+      "student": "Messages and sessions are enabled when a psychologist accepts your support request.",
+      "pending": "Your request is pending. Messages and sessions will be enabled once the psychologist accepts it.",
+      "psychologist": "You have no linked students yet. Messages are enabled when you accept a request.",
+      "findPsychologist": "Find a psychologist",
+      "viewRequest": "View my request",
+      "goToRequests": "View received requests"
+    },
+    "sessions": {
+      "noLinkedStudents": "You can only schedule sessions with linked students. Accept requests in"
+    },
+    "errors": {
+      "generic": "The operation could not be completed.",
+      "load": "We could not load your links. Make sure the NextPath API is running."
+    }
   }
 }
