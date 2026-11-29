@@ -16,29 +16,38 @@ export function onPlatformUnauthorized(handler) {
     return () => unauthorizedHandlers.delete(handler);
 }
 
+/**
+ * Registers the JWT / Accept-Language / 401 interceptors on an axios instance.
+ * Used by both the IAM/linking client ({@link PlatformApi}) and the module client ({@link BaseApi}).
+ * @param {import('axios').AxiosInstance} http
+ * @returns {import('axios').AxiosInstance}
+ */
+export function applyPlatformInterceptors(http) {
+    http.interceptors.request.use(config => {
+        const token = getAuthToken();
+        if (token) config.headers.Authorization = `Bearer ${token}`;
+        // The API localizes the problem-details titles (en / es).
+        config.headers['Accept-Language'] = i18n.global.locale.value || 'es';
+        return config;
+    });
+
+    http.interceptors.response.use(
+        response => response,
+        error => {
+            const status = error.response?.status;
+            const isAuthCall = /\/tokens$/.test(error.config?.url ?? '') && error.config?.method === 'post';
+            if (status === 401 && !isAuthCall) unauthorizedHandlers.forEach(handler => handler(error));
+            return Promise.reject(error);
+        }
+    );
+    return http;
+}
+
 /** Single axios instance for the real backend (shared so the interceptors are registered once). */
-const platformHttp = axios.create({
+const platformHttp = applyPlatformInterceptors(axios.create({
     baseURL: platformApiUrl,
     headers: { 'Content-Type': 'application/json' }
-});
-
-platformHttp.interceptors.request.use(config => {
-    const token = getAuthToken();
-    if (token) config.headers.Authorization = `Bearer ${token}`;
-    // The API localizes the problem-details titles (en / es).
-    config.headers['Accept-Language'] = i18n.global.locale.value || 'es';
-    return config;
-});
-
-platformHttp.interceptors.response.use(
-    response => response,
-    error => {
-        const status = error.response?.status;
-        const isAuthCall = /\/tokens$/.test(error.config?.url ?? '') && error.config?.method === 'post';
-        if (status === 401 && !isAuthCall) unauthorizedHandlers.forEach(handler => handler(error));
-        return Promise.reject(error);
-    }
-);
+}));
 
 /**
  * Base class for gateways of the NextPath Platform API (same shape as {@link BaseApi}, which talks to json-server).
