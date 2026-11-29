@@ -25,6 +25,7 @@ export const useVocationalAssessmentStore = defineStore('vocationalAssessment', 
 
     const currentTest = ref(null);
     const questions = ref([]);
+    const assessmentVersionId = ref(null);
     const currentIndex = ref(0);
     const answers = ref({});
     const submitting = ref(false);
@@ -89,18 +90,34 @@ export const useVocationalAssessmentStore = defineStore('vocationalAssessment', 
     }
 
 
-    async function startTest(testId) {
+    async function loadQuestions(testId, studentId) {
+        try {
+            const { data } = await assessmentsApi.startAssessment(testId, studentId);
+            assessmentVersionId.value = String(data.id);
+            return (data.questions ?? []).map(resource => TestQuestionAssembler.toEntityFromResource(resource));
+        } catch (error) {
+            assessmentVersionId.value = null;
+            const response = await assessmentsApi.getQuestionsByTestId(testId);
+            return TestQuestionAssembler.toEntitiesFromResponse(response);
+        }
+    }
+
+    async function startTest(testId, studentId) {
         currentIndex.value = 0;
         answers.value = {};
         questions.value = [];
+        assessmentVersionId.value = null;
         try {
             if (!testsLoaded.value) await fetchTests();
             currentTest.value = getTestById(testId)
                 ?? VocationalTestAssembler.toEntityFromResource((await assessmentsApi.getTestById(testId)).data);
-            const response = await assessmentsApi.getQuestionsByTestId(testId);
-            questions.value = TestQuestionAssembler.toEntitiesFromResponse(response);
+            questions.value = await loadQuestions(testId, studentId);
             const pending = resultForTest(testId);
-            if (pending && !pending.isCompleted) answers.value = { ...pending.answers };
+            if (pending && !pending.isCompleted) {
+                const ids = new Set(questions.value.map(question => question.id));
+                answers.value = Object.fromEntries(
+                    Object.entries(pending.answers).filter(([questionId]) => ids.has(questionId)));
+            }
         } catch (error) {
             errors.value.push(error);
         }
@@ -137,7 +154,8 @@ export const useVocationalAssessmentStore = defineStore('vocationalAssessment', 
                 summary: `Perfil ${profile.hollandCode}`,
                 scores: profile.toJSON(),
                 careerMatches: AffinityAnalyzer.matchCareers(profile, careers),
-                answers: answers.value
+                answers: answers.value,
+                assessmentVersionId: assessmentVersionId.value
             });
 
             const resource = TestResultAssembler.toResourceFromEntity(result);
@@ -159,7 +177,7 @@ export const useVocationalAssessmentStore = defineStore('vocationalAssessment', 
 
     return {
         tests, results, testsLoaded, resultsLoaded, errors,
-        currentTest, questions, currentIndex, answers, submitting,
+        currentTest, questions, assessmentVersionId, currentIndex, answers, submitting,
         currentQuestion, currentAnswer, isFirstQuestion, isLastQuestion, progress, canContinue,
         sortedResults, completedResults, latestCompletedResult, completedTestsCount, suggestedTests,
         resultForTest, getTestById,

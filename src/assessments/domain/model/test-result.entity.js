@@ -5,7 +5,7 @@ export class TestResult {
 
     constructor({
         id = null, studentId = null, testId = null, date = '', version = '1.0', status = 'pending',
-        summary = '', scores = {}, careerMatches = [], answers = {}
+        summary = '', scores = {}, careerMatches = [], answers = {}, assessmentVersionId = null
     } = {}) {
         this.id = id;
         this.studentId = studentId;
@@ -17,6 +17,7 @@ export class TestResult {
         this.profile = new AffinityProfile(scores);
         this.careerMatches = careerMatches;
         this.answers = Array.isArray(answers) ? {} : answers;
+        this.assessmentVersionId = assessmentVersionId;
     }
 
     get isCompleted() {

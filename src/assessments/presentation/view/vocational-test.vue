@@ -18,11 +18,10 @@ const questionHeading = ref(null);
 
 onMounted(async () => {
   if (!store.resultsLoaded) await store.fetchResults(iamStore.currentUser.id);
-  await store.startTest(route.params.testId);
+  await store.startTest(route.params.testId, iamStore.currentUser.id);
   loading.value = false;
 });
 
-// Move focus to the question when it changes (keyboard / screen-reader users).
 watch(() => store.currentIndex, async () => {
   await nextTick();
   questionHeading.value?.focus();
