@@ -33,10 +33,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The API URL comes from .env.production (VITE_NEXTPATH_API_URL = Azure).
+      # Do not set VITE_* variables here: process env overrides the .env files in Vite.
       - name: Build application
         run: npm run build
-        env:
-          VITE_NEXTPATH_API_URL: https://nextpath-web-frontend.onrender.com
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
