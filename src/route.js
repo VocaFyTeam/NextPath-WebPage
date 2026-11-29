@@ -9,6 +9,7 @@ import { studentCommunityRoutes } from './community/presentation/community-route
 import { studentTasksRoutes } from './tasks/presentation/tasks-routes.js';
 import { psychologistMonitoringRoutes } from './monitoring/presentation/monitoring-routes.js';
 import { psychologistResourcesRoutes } from './resources/presentation/resources-routes.js';
+import { psychologistLinkingRoutes, studentLinkingRoutes } from './linking/presentation/linking-routes.js';
 import { authenticationGuard } from './iam/infrastructure/authentication.guard.js';
 
 const StudentLayout = () => import('./shared/presentation/components/student-layout.vue');
@@ -32,6 +33,7 @@ const routes = [
             ...studentCareerExplorationRoutes,
             ...studentTasksRoutes,
             ...studentCounselingRoutes,
+            ...studentLinkingRoutes,
             ...studentCommunityRoutes
         ]
     },
@@ -45,6 +47,7 @@ const routes = [
             { path: '', redirect: { name: 'psychologist-home' } },
             ...psychologistMonitoringRoutes,
             ...psychologistCounselingRoutes,
+            ...psychologistLinkingRoutes,
             ...psychologistResourcesRoutes
         ]
     },

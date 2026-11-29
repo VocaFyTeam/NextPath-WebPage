@@ -28,7 +28,9 @@
     "about": "Acerca de",
     "studentResults": "Resultados Alumnos",
     "reports": "Reporte y Analítica",
-    "resources": "Recursos vocacionales"
+    "resources": "Recursos vocacionales",
+    "findPsychologist": "Buscar psicólogo",
+    "receivedRequests": "Solicitudes recibidas"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -67,8 +69,16 @@
       "invalidCredentials": "Correo o contraseña incorrectos.",
       "signUpRequired": "Completa todos los campos. La contraseña debe tener al menos 6 caracteres.",
       "emailTaken": "Ya existe una cuenta con ese correo.",
-      "server": "No pudimos conectar con el servidor. Verifica que la Fake API esté activa."
-    }
+      "server": "No pudimos conectar con el servidor. Verifica que la Fake API esté activa.",
+      "passwordPolicy": "La contraseña debe tener entre 12 y 72 caracteres, con al menos una letra y un número.",
+      "profileRequired": "Completa los datos de tu perfil (colegio y ciclo, o colegiatura y especialidad).",
+      "platformServer": "No pudimos conectar con la API de NextPath. Verifica que el backend esté en ejecución."
+    },
+    "passwordHint": "Mínimo 12 caracteres, con al menos una letra y un número.",
+    "schoolOrUniversity": "Colegio o universidad",
+    "currentCycle": "Ciclo o grado actual",
+    "professionalLicense": "Colegiatura profesional (C.Ps.P.)",
+    "specialty": "Especialidad o área de atención"
   },
   "dashboard": {
     "greeting": "¡Hola, {name}!",
@@ -433,5 +443,121 @@
     "defaultNote": "Te comparto este recurso:",
     "send": "Compartir",
     "shared": "Recurso compartido con {name}"
+  },
+  "linking": {
+    "requestStatus": {
+      "pending": "Pendiente",
+      "accepted": "Aceptada",
+      "rejected": "Rechazada",
+      "cancelled": "Cancelada"
+    },
+    "assignmentStatus": {
+      "active": "Activa",
+      "ended": "Finalizada"
+    },
+    "find": {
+      "title": "Buscar psicólogo",
+      "subtitle": "Elige al profesional con quien quieres iniciar tu acompañamiento. Tu solicitud solo se convierte en vinculación cuando el psicólogo la acepta.",
+      "available": "Psicólogos disponibles",
+      "search": "Buscar por nombre o especialidad...",
+      "empty": "Por ahora no hay psicólogos con cupos disponibles. Vuelve a intentarlo más tarde.",
+      "noResults": "No hay psicólogos que coincidan con tu búsqueda.",
+      "noDescription": "Este profesional aún no agregó una presentación.",
+      "slots": "{n} cupo(s) disponible(s)",
+      "license": "Colegiatura {license}",
+      "request": "Solicitar acompañamiento",
+      "blockedActive": "Ya tienes una vinculación activa.",
+      "blockedPending": "Ya tienes una solicitud pendiente.",
+      "blockedRejected": "Este psicólogo rechazó tu solicitud anterior. Elige a otro profesional.",
+      "dialogTitle": "Solicitud de acompañamiento",
+      "dialogIntro": "Enviarás una solicitud a {name}. Solo puedes tener una solicitud pendiente a la vez.",
+      "messageLabel": "Mensaje para el psicólogo (opcional)",
+      "messagePlaceholder": "Cuéntale brevemente en qué te gustaría recibir orientación...",
+      "send": "Enviar solicitud",
+      "sent": "Solicitud enviada",
+      "sentDetail": "{name} revisará tu solicitud. Te avisaremos aquí cuando responda."
+    },
+    "status": {
+      "noneBadge": "Sin solicitud",
+      "noneTitle": "Aún no tienes un psicólogo asignado",
+      "noneDetail": "Explora los perfiles de abajo y envía una solicitud de acompañamiento.",
+      "pendingTitle": "Solicitud enviada a {name}",
+      "pendingDetail": "Enviada el {date}. El psicólogo todavía no respondió.",
+      "activeTitle": "Te acompaña {name}",
+      "activeDetail": "{specialty} · Vinculación activa desde el {date}.",
+      "rejectedTitle": "{name} no aceptó tu solicitud",
+      "rejectedDetail": "Puedes buscar a otro profesional y enviar una nueva solicitud.",
+      "cancel": "Cancelar solicitud",
+      "confirmCancel": "¿Quieres cancelar tu solicitud pendiente?",
+      "cancelled": "Solicitud cancelada",
+      "end": "Finalizar vinculación",
+      "confirmEnd": "¿Seguro que quieres finalizar la vinculación con {name}? Se deshabilitarán los mensajes y las nuevas sesiones.",
+      "endReasonPrompt": "Motivo (opcional):",
+      "ended": "Vinculación finalizada"
+    },
+    "requests": {
+      "title": "Solicitudes recibidas",
+      "subtitle": "Revisa las solicitudes de los estudiantes y acéptalas según tu capacidad de atención.",
+      "pending": "Solicitudes pendientes ({n})",
+      "empty": "No tienes solicitudes pendientes.",
+      "studentInfo": "{school} · Ciclo {cycle}",
+      "sentOn": "Enviada el {date}",
+      "accept": "Aceptar",
+      "reject": "Rechazar",
+      "confirmReject": "¿Rechazar la solicitud de {name}?",
+      "accepted": "Solicitud aceptada: el estudiante ya está vinculado.",
+      "rejected": "Solicitud rechazada"
+    },
+    "students": {
+      "title": "Estudiantes vinculados ({n})",
+      "empty": "Aún no tienes estudiantes vinculados.",
+      "since": "Vinculado desde el {date}",
+      "confirmEnd": "¿Finalizar la vinculación con {name}? Se liberará un cupo y se deshabilitarán los mensajes y las nuevas sesiones."
+    },
+    "capacity": {
+      "title": "Capacidad de atención",
+      "label": "{active} de {max} estudiantes",
+      "slots": "Tienes {n} cupo(s) disponible(s). Apareces disponible para los estudiantes.",
+      "full": "Alcanzaste tu capacidad máxima: no apareces disponible y no puedes aceptar más estudiantes.",
+      "paused": "Recepción de solicitudes pausada: no apareces disponible aunque tengas cupos.",
+      "max": "Capacidad máxima",
+      "save": "Guardar",
+      "saved": "Capacidad actualizada",
+      "pause": "Pausar solicitudes",
+      "resume": "Reanudar solicitudes",
+      "invalid": "La capacidad debe estar entre {min} y {max}.",
+      "belowActive": "La capacidad no puede ser menor que tus {n} estudiantes activos."
+    },
+    "profile": {
+      "title": "Mi perfil público",
+      "description": "Presentación",
+      "descriptionPlaceholder": "Cuéntales a los estudiantes cómo trabajas y en qué puedes acompañarlos...",
+      "availability": "Disponibilidad publicada",
+      "availabilityPlaceholder": "Ej.: lunes a viernes, de 3 a 6 p. m.",
+      "save": "Guardar perfil",
+      "saved": "Perfil actualizado"
+    },
+    "history": {
+      "title": "Historial",
+      "request": "Solicitud a {name} ({date})",
+      "requestFrom": "Solicitud de {name} ({date})",
+      "assignment": "Vinculación con {name}: {from} – {to}"
+    },
+    "required": {
+      "title": "Necesitas una vinculación activa",
+      "student": "Los mensajes y las sesiones se habilitan cuando un psicólogo acepta tu solicitud de acompañamiento.",
+      "pending": "Tu solicitud está pendiente. Cuando el psicólogo la acepte se habilitarán los mensajes y las sesiones.",
+      "psychologist": "Aún no tienes estudiantes vinculados. Los mensajes se habilitan cuando aceptas una solicitud.",
+      "findPsychologist": "Buscar psicólogo",
+      "viewRequest": "Ver mi solicitud",
+      "goToRequests": "Ver solicitudes recibidas"
+    },
+    "sessions": {
+      "noLinkedStudents": "Solo puedes programar sesiones con estudiantes vinculados. Acepta solicitudes en"
+    },
+    "errors": {
+      "generic": "No se pudo completar la operación.",
+      "load": "No pudimos cargar tus vinculaciones. Verifica que la API de NextPath esté en ejecución."
+    }
   }
 }

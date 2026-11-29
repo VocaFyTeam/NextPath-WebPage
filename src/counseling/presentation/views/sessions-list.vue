@@ -8,6 +8,8 @@ import { useCounselingStore } from '../../application/counseling.store.js';
 import { useMessagingStore } from '../../application/messaging.store.js';
 import { useMonitoringStore } from '../../../monitoring/application/monitoring.store.js';
 import { CounselingSession } from '../../domain/model/counseling-session.entity.js';
+import { useLinkingStore } from '../../../linking/application/linking.store.js';
+import { isPlatformAuth } from '../../../shared/infrastructure/platform-config.js';
 
 /** Psychologist agenda: "Programación de Sesiones de Orientación" (mock-up 15). */
 const route = useRoute();
@@ -17,6 +19,7 @@ const iamStore = useIamStore();
 const store = useCounselingStore();
 const messagingStore = useMessagingStore();
 const monitoringStore = useMonitoringStore();
+const linkingStore = useLinkingStore();
 
 const loading = ref(true);
 /** 'detail' shows the selected session, 'form' schedules or edits one. */
@@ -34,7 +37,9 @@ onMounted(async () => {
   const psychologistId = iamStore.currentUser.id;
   await Promise.all([
     store.fetchPsychologistSessions(psychologistId),
-    monitoringStore.loaded ? null : monitoringStore.fetchMonitoring(psychologistId)
+    monitoringStore.loaded ? null : monitoringStore.fetchMonitoring(psychologistId),
+    // Sessions can only be scheduled with students that have an ACTIVE link (the API enforces it too).
+    isPlatformAuth ? linkingStore.fetchMyLinks() : null
   ]);
   selectedId.value = store.scheduledPsychologistSessions[0]?.id ?? null;
   if (route.query.new) {
@@ -44,6 +49,26 @@ onMounted(async () => {
 });
 
 const sessions = computed(() => store.scheduledPsychologistSessions);
+
+/** Students that can be invited: linked ones (Platform API) or the monitoring list (mock mode). */
+const individualOptions = computed(() => isPlatformAuth
+    ? linkingStore.linkedStudents.map(student => ({ studentId: student.studentId, fullName: student.fullName }))
+    : monitoringStore.students.map(student => ({ studentId: student.studentId, fullName: student.fullName })));
+
+/** @returns {?{studentId: string, fullName: string}} */
+function findStudent(studentId) {
+  if (isPlatformAuth) {
+    const linked = linkingStore.linkedStudent(studentId);
+    return linked ? { studentId: linked.studentId, fullName: linked.fullName } : null;
+  }
+  return monitoringStore.getStudent(studentId) ?? null;
+}
+
+/** Group members that may be invited (only linked students in Platform mode). */
+function groupMembers(groupId) {
+  const members = monitoringStore.studentsOfGroup(groupId).map(student => student.studentId);
+  return isPlatformAuth ? members.filter(studentId => linkingStore.isLinkedStudent(studentId)) : members;
+}
 const selected = computed(() => sessions.value.find(session => session.id === selectedId.value) ?? null);
 
 function select(id) {
@@ -74,7 +99,7 @@ function buildSession() {
   if (!form.date || !form.time) return null;
 
   if (form.type === 'INDIVIDUAL') {
-    const student = monitoringStore.getStudent(form.studentId);
+    const student = findStudent(form.studentId);
     if (!student) return null;
     return new CounselingSession({
       ...existing, id: form.id, type: 'INDIVIDUAL', title: `${t('agenda.individualTitle')} - ${student.fullName}`,
@@ -86,7 +111,8 @@ function buildSession() {
   }
   const group = monitoringStore.getGroup(form.groupId);
   if (!group) return null;
-  const members = monitoringStore.studentsOfGroup(group.id).map(student => student.studentId);
+  const members = groupMembers(group.id);
+  if (!members.length) return null;
   const number = existing ? null : sessions.value.filter(s => s.isGroup).length + 1;
   const title = existing
       ? `${existing.title.split(' - ')[0]} - ${form.topic.trim() || group.name}`
@@ -125,7 +151,7 @@ async function notifyStudents(session, isNew) {
       { title: session.title, date: session.dateTimeLabel, link: session.meetLink });
   // One after another: each write must finish before the next one (safer with json-server --watch).
   for (const studentId of session.studentIds) {
-    const student = monitoringStore.getStudent(studentId);
+    const student = findStudent(studentId);
     await messagingStore.sendDirect({
       studentId, studentName: student?.fullName ?? '', psychologistId: psychologist.id, psychologistName: psychologist.fullName,
       senderRole: 'psychologist', text
@@ -197,14 +223,18 @@ function subtitle(session) {
             <label :for="form.type === 'GROUP' ? 'agenda-group' : 'agenda-student'">{{ $t('agenda.target') }}</label>
             <select v-if="form.type === 'INDIVIDUAL'" id="agenda-student" v-model="form.studentId" class="agenda__input">
               <option value="" disabled>{{ $t('agenda.chooseStudent') }}</option>
-              <option v-for="student in monitoringStore.students" :key="student.studentId" :value="student.studentId">{{ student.fullName }}</option>
+              <option v-for="student in individualOptions" :key="student.studentId" :value="student.studentId">{{ student.fullName }}</option>
             </select>
             <select v-else id="agenda-group" v-model="form.groupId" class="agenda__input">
               <option value="" disabled>{{ $t('agenda.chooseGroup') }}</option>
               <option v-for="group in monitoringStore.groups" :key="group.id" :value="group.id">
-                {{ group.name }} ({{ $t('agenda.students', { n: monitoringStore.studentsOfGroup(group.id).length }) }})
+                {{ group.name }} ({{ $t('agenda.students', { n: groupMembers(group.id).length }) }})
               </option>
             </select>
+            <small v-if="isPlatformAuth && form.type === 'INDIVIDUAL' && !individualOptions.length" class="agenda__hint">
+              {{ $t('linking.sessions.noLinkedStudents') }}
+              <router-link :to="{ name: 'received-requests' }">{{ $t('nav.receivedRequests') }}</router-link>
+            </small>
           </div>
 
           <div v-if="form.type === 'GROUP'" class="agenda__field">
@@ -295,6 +325,11 @@ function subtitle(session) {
 </template>
 
 <style scoped>
+.agenda__hint {
+  color: var(--np-muted);
+  font-size: 11.5px;
+}
+
 .agenda {
   gap: 16px;
 }

@@ -4,15 +4,34 @@ import { useI18n } from 'vue-i18n';
 import { useToast } from 'primevue/usetoast';
 import { useIamStore } from '../../../iam/application/iam.store.js';
 import { useCounselingStore } from '../../application/counseling.store.js';
+import { useLinkingStore } from '../../../linking/application/linking.store.js';
+import { isPlatformAuth } from '../../../shared/infrastructure/platform-config.js';
+import LinkRequiredNotice from '../../../linking/presentation/components/link-required-notice.vue';
 
 const { t } = useI18n();
 const toast = useToast();
 const iamStore = useIamStore();
 const store = useCounselingStore();
+const linkingStore = useLinkingStore();
 const loading = ref(true);
+/** '' | 'locked' (no active link) | 'error' (the linking API did not answer). */
+const lockState = ref('');
 
 onMounted(async () => {
+  if (isPlatformAuth) {
+    // Sessions are only enabled with an ACTIVE link; only the sessions with that psychologist are shown.
+    if (!await linkingStore.fetchMyLinks()) lockState.value = 'error';
+    else if (!linkingStore.activeAssignment) lockState.value = 'locked';
+    if (lockState.value) {
+      loading.value = false;
+      return;
+    }
+  }
   await store.fetchStudentSessions(iamStore.currentUser.id);
+  if (isPlatformAuth) {
+    const psychologistId = linkingStore.activeAssignment.psychologistId;
+    store.studentSessions = store.studentSessions.filter(session => String(session.psychologistId) === psychologistId);
+  }
   loading.value = false;
 });
 
@@ -27,7 +46,9 @@ async function copyLink(link) {
 </script>
 
 <template>
-  <div class="np-page sessions">
+  <link-required-notice v-if="lockState === 'locked'" role="student" :state="linkingStore.linkState" />
+  <p v-else-if="lockState === 'error'" class="np-empty"><i class="pi pi-exclamation-circle"></i>{{ $t('linking.errors.load') }}</p>
+  <div v-else class="np-page sessions">
     <h1 class="np-page-title np-page-title--normal sessions__title">{{ $t('sessions.title') }}</h1>
 
     <div class="sessions__grid">
