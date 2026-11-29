@@ -3,31 +3,81 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useIamStore } from '../../../iam/application/iam.store.js';
 import { useMessagingStore } from '../../application/messaging.store.js';
+import { useLinkingStore } from '../../../linking/application/linking.store.js';
+import { isPlatformAuth } from '../../../shared/infrastructure/platform-config.js';
+import { assetUrl } from '../../../shared/infrastructure/asset-url.js';
 import ChatPanel from '../components/chat-panel.vue';
+import LinkRequiredNotice from '../../../linking/presentation/components/link-required-notice.vue';
 
-/** Psychologist direct messages with students (mock-up 16). */
 const route = useRoute();
 const iamStore = useIamStore();
 const store = useMessagingStore();
+const linkingStore = useLinkingStore();
 const loading = ref(true);
 const search = ref('');
+const lockState = ref('');
 
 onMounted(async () => {
+  if (isPlatformAuth && !await linkingStore.fetchMyLinks()) {
+    lockState.value = 'error';
+    loading.value = false;
+    return;
+  }
+  if (isPlatformAuth && !linkingStore.linkedStudents.length) {
+    lockState.value = 'locked';
+    loading.value = false;
+    return;
+  }
   await store.fetchPsychologistConversations(iamStore.currentUser.id);
-  const requested = store.conversations.find(c => c.studentId === route.query.studentId);
-  const keep = store.conversations.find(c => c.id === store.activeConversationId);
-  const target = requested ?? keep ?? store.conversations[0];
-  if (target) await store.openConversation(target.id);
+  const requestedId = typeof route.query.studentId === 'string' ? route.query.studentId : null;
+  const requested = contacts.value.find(contact => contact.studentId === requestedId);
+  const keep = contacts.value.find(contact => contact.conversationId && contact.conversationId === store.activeConversationId);
+  const target = requested ?? keep ?? contacts.value.find(contact => contact.conversationId);
+  if (target) await openContact(target);
   loading.value = false;
 });
 
-const normalize = text => (text ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const visibleConversations = computed(() =>
-    store.conversations.filter(conversation => normalize(conversation.studentName).includes(normalize(search.value))));
+const contacts = computed(() => {
+  if (!isPlatformAuth) {
+    return store.conversations.map(conversation => ({
+      key: conversation.id, studentId: conversation.studentId, name: conversation.studentName,
+      avatarUrl: conversation.studentAvatarUrl, conversationId: conversation.id
+    }));
+  }
+  return linkingStore.linkedStudents.map(student => {
+    const conversation = store.conversations.find(c => c.studentId === student.studentId);
+    return {
+      key: student.studentId, studentId: student.studentId, name: student.fullName,
+      avatarUrl: conversation?.studentAvatarUrl ?? assetUrl('/images/avatars/student.svg'),
+      conversationId: conversation?.id ?? null
+    };
+  });
+});
+
+const normalize = text => (text ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const visibleContacts = computed(() =>
+    contacts.value.filter(contact => normalize(contact.name).includes(normalize(search.value))));
+
+const activeConversationAllowed = computed(() =>
+    Boolean(store.activeConversation) && contacts.value.some(contact => contact.conversationId === store.activeConversationId));
+
+async function openContact(contact) {
+  if (contact.conversationId) {
+    await store.openConversation(contact.conversationId);
+    return;
+  }
+  const conversation = await store.findOrCreateConversation({
+    studentId: contact.studentId, studentName: contact.name,
+    psychologistId: iamStore.currentUser.id, psychologistName: iamStore.currentUser.fullName
+  });
+  if (conversation) await store.openConversation(conversation.id);
+}
 </script>
 
 <template>
-  <div class="messages">
+  <link-required-notice v-if="lockState === 'locked'" role="psychologist" />
+  <p v-else-if="lockState === 'error'" class="np-empty"><i class="pi pi-exclamation-circle"></i>{{ $t('linking.errors.load') }}</p>
+  <div v-else class="messages">
     <aside class="messages__sidebar">
       <h1 class="np-page-title messages__title">{{ $t('messages.title') }}</h1>
       <div class="messages__list-panel">
@@ -36,20 +86,20 @@ const visibleConversations = computed(() =>
           <input v-model="search" type="search" :placeholder="$t('messages.searchPlaceholder')" />
         </label>
         <ul class="messages__list" :aria-label="$t('messages.conversations')">
-          <li v-for="conversation in visibleConversations" :key="conversation.id">
-            <button type="button" class="contact" :class="{ 'is-active': conversation.id === store.activeConversationId }"
-                    :aria-current="conversation.id === store.activeConversationId ? 'true' : undefined"
-                    @click="store.openConversation(conversation.id)">
-              <img :src="conversation.studentAvatarUrl" alt="" />
-              <span>{{ conversation.studentName }}</span>
+          <li v-for="contact in visibleContacts" :key="contact.key">
+            <button type="button" class="contact" :class="{ 'is-active': contact.conversationId && contact.conversationId === store.activeConversationId }"
+                    :aria-current="contact.conversationId && contact.conversationId === store.activeConversationId ? 'true' : undefined"
+                    @click="openContact(contact)">
+              <img :src="contact.avatarUrl" alt="" />
+              <span>{{ contact.name }}</span>
             </button>
           </li>
         </ul>
-        <p v-if="!loading && !visibleConversations.length" class="np-empty">{{ $t('messages.noConversations') }}</p>
+        <p v-if="!loading && !visibleContacts.length" class="np-empty">{{ $t('messages.noConversations') }}</p>
       </div>
     </aside>
 
-    <chat-panel v-if="store.activeConversation" :conversation="store.activeConversation" :messages="store.messages"
+    <chat-panel v-if="activeConversationAllowed" :conversation="store.activeConversation" :messages="store.messages"
                 viewer-role="psychologist" :viewer-avatar="iamStore.currentUser.avatarUrl"
                 @send="text => store.sendMessage(text, 'psychologist')">
       <template #header-actions>

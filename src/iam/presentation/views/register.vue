@@ -3,19 +3,26 @@ import { reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useIamStore } from '../../application/iam.store.js';
 import { SignUpCommand } from '../../domain/model/sign-up.command.js';
+import { isPlatformAuth } from '../../../shared/infrastructure/platform-config.js';
 import AuthShell from '../components/auth-shell.vue';
 
 const router = useRouter();
 const iamStore = useIamStore();
 
-const form = reactive({ firstName: '', lastName: '', email: '', password: '', role: '' });
+const form = reactive({
+  firstName: '', lastName: '', email: '', password: '', role: '',
+  schoolOrUniversity: '', currentCycle: '', professionalLicense: '', specialty: ''
+});
 const errorKey = ref('');
+const errorMessage = ref('');
 
 async function submit() {
   errorKey.value = '';
+  errorMessage.value = '';
   const result = await iamStore.signUp(new SignUpCommand(form));
   if (!result.ok) {
     errorKey.value = result.errorKey;
+    errorMessage.value = result.errorMessage ?? '';
     return;
   }
   router.push(iamStore.homeRoute);
@@ -39,7 +46,9 @@ async function submit() {
 
       <label class="sr-only" for="register-password">{{ $t('auth.password') }}</label>
       <input id="register-password" v-model="form.password" class="auth-input" type="password"
-             autocomplete="new-password" minlength="6" :placeholder="$t('auth.password')" required />
+             autocomplete="new-password" :minlength="isPlatformAuth ? 12 : 6" :placeholder="$t('auth.password')"
+             :aria-describedby="isPlatformAuth ? 'register-password-hint' : undefined" required />
+      <small v-if="isPlatformAuth" id="register-password-hint" class="register__hint">{{ $t('auth.passwordHint') }}</small>
 
       <label class="sr-only" for="register-role">{{ $t('auth.role') }}</label>
       <select id="register-role" v-model="form.role" class="auth-input register__role" :class="{ 'is-empty': !form.role }" required>
@@ -48,7 +57,25 @@ async function submit() {
         <option value="psychologist">{{ $t('auth.roles.psychologist') }}</option>
       </select>
 
-      <p v-if="errorKey" class="auth-error" role="alert">{{ $t(errorKey) }}</p>
+      <!-- Profile data required by the Platform API for each role. -->
+      <template v-if="isPlatformAuth && form.role === 'student'">
+        <label class="sr-only" for="register-school">{{ $t('auth.schoolOrUniversity') }}</label>
+        <input id="register-school" v-model="form.schoolOrUniversity" class="auth-input" type="text"
+               :placeholder="$t('auth.schoolOrUniversity')" required />
+        <label class="sr-only" for="register-cycle">{{ $t('auth.currentCycle') }}</label>
+        <input id="register-cycle" v-model="form.currentCycle" class="auth-input" type="text"
+               :placeholder="$t('auth.currentCycle')" required />
+      </template>
+      <template v-if="isPlatformAuth && form.role === 'psychologist'">
+        <label class="sr-only" for="register-license">{{ $t('auth.professionalLicense') }}</label>
+        <input id="register-license" v-model="form.professionalLicense" class="auth-input" type="text"
+               :placeholder="$t('auth.professionalLicense')" required />
+        <label class="sr-only" for="register-specialty">{{ $t('auth.specialty') }}</label>
+        <input id="register-specialty" v-model="form.specialty" class="auth-input" type="text"
+               :placeholder="$t('auth.specialty')" required />
+      </template>
+
+      <p v-if="errorKey" class="auth-error" role="alert">{{ errorMessage || $t(errorKey) }}</p>
 
       <button type="submit" class="auth-submit" :disabled="iamStore.loading">
         <i v-if="iamStore.loading" class="pi pi-spin pi-spinner" aria-hidden="true"></i>
@@ -75,5 +102,12 @@ async function submit() {
 
 .register__role.is-empty {
   color: #9a9a9a;
+}
+
+.register__hint {
+  margin-top: -4px;
+  color: #fff;
+  font-size: 11px;
+  opacity: 0.85;
 }
 </style>

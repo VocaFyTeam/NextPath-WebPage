@@ -15,12 +15,15 @@ const iamStore = useIamStore();
 
 const form = reactive({ email: '', password: '', rememberMe: false });
 const errorKey = ref('');
+const errorMessage = ref('');
 
 async function submit() {
   errorKey.value = '';
+  errorMessage.value = '';
   const result = await iamStore.signIn(new SignInCommand(form));
   if (!result.ok) {
     errorKey.value = result.errorKey;
+    errorMessage.value = result.errorMessage ?? '';
     return;
   }
   const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : null;
@@ -51,7 +54,7 @@ function forgotPassword() {
         <button type="button" class="login__forgot" @click="forgotPassword">{{ $t('auth.forgotPassword') }}</button>
       </div>
 
-      <p v-if="errorKey" class="auth-error" role="alert">{{ $t(errorKey) }}</p>
+      <p v-if="errorKey" class="auth-error" role="alert">{{ errorMessage || $t(errorKey) }}</p>
 
       <button type="submit" class="auth-submit" :disabled="iamStore.loading">
         <i v-if="iamStore.loading" class="pi pi-spin pi-spinner" aria-hidden="true"></i>
