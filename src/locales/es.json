@@ -403,7 +403,8 @@
     "noGroup": "Sin grupo",
     "assignError": "No se pudo asignar el alumno",
     "assigned": "Alumno asignado",
-    "noLinkedStudents": "Aún no tienes alumnos vinculados (solicitudes aceptadas)."
+    "noLinkedStudents": "Aún no tienes alumnos vinculados (solicitudes aceptadas).",
+    "unassigned": "Alumno retirado del grupo"
   },
   "agenda": {
     "title": "Programación de Sesiones de Orientación",

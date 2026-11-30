@@ -46,13 +46,16 @@ async function createGroup() {
   }
 }
 
-async function assignGroup(student, groupId) {
-  if (!groupId || groupId === student.groupId) return;
+async function assignGroup(student, event) {
+  const groupId = event.target.value || null;
+  if (groupId === student.groupId) return;
   assigningStudentId.value = student.studentId;
   try {
-    await store.assignStudentToGroup(student.studentId, groupId);
-    toast.add({ severity: 'success', summary: t('reports.assigned'), life: 2000 });
+    const saved = await store.assignStudentToGroup(student.studentId, groupId);
+    if ((saved.groupId ?? null) !== groupId) throw new Error('not-saved');
+    toast.add({ severity: 'success', summary: groupId ? t('reports.assigned') : t('reports.unassigned'), life: 2000 });
   } catch (error) {
+    event.target.value = student.groupId ?? '';
     toast.add({ severity: 'error', summary: t('reports.assignError'), detail: error?.response?.data?.detail, life: 4000 });
   } finally {
     assigningStudentId.value = null;
@@ -141,7 +144,7 @@ function organizeWorkshop() {
     <section class="np-panel report__groups np-no-print">
       <h2>{{ $t('reports.manageGroups') }}</h2>
       <form class="report__group-form" @submit.prevent="createGroup">
-        <input v-model="newGroup.name" class="report__input" maxlength="60" required :placeholder="$t('reports.groupName')" :aria-label="$t('reports.groupName')" />
+        <input v-model="newGroup.name" class="report__input" maxlength="50" required :placeholder="$t('reports.groupName')" :aria-label="$t('reports.groupName')" />
         <input v-model="newGroup.description" class="report__input" maxlength="200" :placeholder="$t('reports.groupDescription')" :aria-label="$t('reports.groupDescription')" />
         <button type="submit" class="np-btn" :disabled="creatingGroup || !newGroup.name.trim()">{{ $t('reports.createGroup') }}</button>
       </form>
@@ -154,9 +157,9 @@ function organizeWorkshop() {
           <tr v-for="student in store.students" :key="student.studentId">
             <td>{{ student.fullName }}</td>
             <td>
-              <select class="report__input" :value="student.groupId ?? ''" :disabled="!store.groups.length || !student.profileId || assigningStudentId === student.studentId"
-                      :aria-label="$t('reports.group') + ' ' + student.fullName" @change="assignGroup(student, $event.target.value)">
-                <option value="" disabled>{{ $t('reports.noGroup') }}</option>
+              <select class="report__input" :value="student.groupId ?? ''" :disabled="!store.groups.length || assigningStudentId === student.studentId"
+                      :aria-label="$t('reports.group') + ' ' + student.fullName" @change="assignGroup(student, $event)">
+                <option value="">{{ $t('reports.noGroup') }}</option>
                 <option v-for="group in store.groups" :key="group.id" :value="group.id">{{ group.name }}</option>
               </select>
             </td>

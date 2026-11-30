@@ -403,7 +403,8 @@
     "noGroup": "No group",
     "assignError": "The student could not be assigned",
     "assigned": "Student assigned",
-    "noLinkedStudents": "You have no linked students yet (accepted requests)."
+    "noLinkedStudents": "You have no linked students yet (accepted requests).",
+    "unassigned": "Student removed from the group"
   },
   "agenda": {
     "title": "Guidance Sessions Schedule",

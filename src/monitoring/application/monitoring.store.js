@@ -109,12 +109,10 @@ export const useMonitoringStore = defineStore('monitoring', () => {
         loadedFor.value = String(psychologistId);
     }
 
-    /** Loads once per psychologist, so another account in the same tab never sees cached students. */
     async function ensureLoaded(psychologistId) {
         if (!loaded.value || loadedFor.value !== String(psychologistId)) await fetchMonitoring(psychologistId);
     }
 
-    /** Creates a real group owned by the authenticated psychologist (POST /student-groups). */
     async function createGroup({ name, description = '' }) {
         const response = await monitoringApi.createStudentGroup({ name: name.trim(), description: description.trim() });
         const group = StudentGroupAssembler.toEntityFromResource(response.data);
@@ -122,14 +120,34 @@ export const useMonitoringStore = defineStore('monitoring', () => {
         return group;
     }
 
-    /** Moves a linked student to one of the psychologist's groups (PATCH /student-profiles/{id}). */
     async function assignStudentToGroup(studentId, groupId) {
         const student = getStudent(studentId);
-        if (!student?.profileId || !groupId) return false;
-        const response = await monitoringApi.patchStudentProfile(student.profileId, { groupId: Number(groupId) });
-        student.groupId = response.data?.groupId != null ? String(response.data.groupId) : String(groupId);
+        if (!student) throw new Error('student-not-linked');
+        const target = groupId ? Number(groupId) : null;
+        if (!student.profileId && target === null) return student;
+
+        let profileId = student.profileId;
+        let saved = null;
+        if (!profileId) {
+            try {
+                saved = (await monitoringApi.createStudentProfile({ studentId, groupId: target })).data;
+            } catch (error) {
+                if (error?.response?.status !== 409) throw error;
+                const existing = extractResources(await monitoringApi.getStudentProfileByStudentId(studentId),
+                    'student-profiles')[0];
+                if (!existing) throw error;
+                profileId = String(existing.id);
+            }
+        }
+        if (!saved) {
+            const changes = target === null ? { removeFromGroup: true } : { groupId: target };
+            saved = (await monitoringApi.patchStudentProfile(profileId, changes)).data;
+        }
+
+        student.profileId = String(saved.id);
+        student.groupId = saved.groupId != null ? String(saved.groupId) : null;
         students.value = [...students.value];
-        return true;
+        return student;
     }
 
     function setFilter(filter) {
