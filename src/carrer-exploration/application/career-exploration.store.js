@@ -102,6 +102,8 @@ export const useCareerExplorationStore = defineStore('careerExploration', () => 
             }
         } catch (error) {
             errors.value.push(error);
+            // 409: it was already saved (e.g. from another tab). Reload the real list instead of duplicating it.
+            if (error?.response?.status === 409) await fetchFavorites(studentId);
         }
     }
 

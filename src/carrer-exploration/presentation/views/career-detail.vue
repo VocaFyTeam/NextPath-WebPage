@@ -18,7 +18,7 @@ const loading = ref(!store.careersLoaded)
 onMounted(async() => {
   await Promise.all ([
       store.careersLoaded ? null : store.fetchCareers(),
-      store.favoritesLoaded ? null : store.fetchFavorites(iamStore)
+      store.favoritesLoaded ? null : store.fetchFavorites(iamStore.currentUser.id)
   ]);
   loading.value = false;
 });
