@@ -12,11 +12,22 @@ const store = useMonitoringStore();
 const counselingStore = useCounselingStore();
 const loading = ref(true);
 
-onMounted(async () => {
-  const psychologistId = iamStore.currentUser.id;
-  await Promise.all([store.fetchMonitoring(psychologistId), counselingStore.fetchPsychologistSessions(psychologistId)]);
-  loading.value = false;
-});
+async function refreshDashboard() {
+  const psychologistId = iamStore.currentUser?.id;
+  if (!psychologistId) return;
+
+  loading.value = true;
+  try {
+    await Promise.all([
+      store.fetchMonitoring(psychologistId),
+      counselingStore.fetchPsychologistSessions(psychologistId)
+    ]);
+  } finally {
+    loading.value = false;
+  }
+}
+
+onMounted(refreshDashboard);
 
 const kpis = computed(() => [
   { key: 'students', value: store.totalStudents, hint: '' },
@@ -70,6 +81,12 @@ const suggestion = computed(() => {
         <strong>{{ $t('psyDashboard.apiWarningTitle') }}</strong>
         <p>{{ $t('psyDashboard.apiWarning', { endpoints: store.missingEndpoints.map(e => '/' + e).join(', ') }) }}</p>
       </div>
+    </div>
+
+    <div>
+      <button type="button" class="np-btn" :disabled="loading" @click="refreshDashboard">
+        {{ loading ? 'Actualizando…' : 'Actualizar tablero' }}
+      </button>
     </div>
 
     <section class="kpis" :aria-label="$t('psyDashboard.summary')">
