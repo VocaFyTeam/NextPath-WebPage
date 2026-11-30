@@ -389,7 +389,21 @@
     "findingDominant": "El {value}% de los alumnos del {group} muestra preferencias marcadas por áreas {first} y {second}.",
     "findingCompare": "En comparación con el {other}, el {group} presenta mayor interés en el área {dimension}.",
     "findingAction": "Recomendación de acción: se sugiere realizar un taller grupal sobre el mercado laboral y las mallas de {career}.",
-    "organizeWorkshop": "Organizar Taller Grupal"
+    "organizeWorkshop": "Organizar Taller Grupal",
+    "noGroups": "Aún no tienes grupos. Crea uno y asigna a tus alumnos vinculados para ver estadísticas.",
+    "noStudentsInGroups": "Los grupos seleccionados no tienen alumnos con tests completados.",
+    "manageGroups": "Grupos y alumnos",
+    "groupName": "Nombre del grupo",
+    "groupDescription": "Descripción (opcional)",
+    "createGroup": "Crear grupo",
+    "groupCreated": "Grupo creado",
+    "groupCreateError": "No se pudo crear el grupo",
+    "student": "Alumno",
+    "group": "Grupo",
+    "noGroup": "Sin grupo",
+    "assignError": "No se pudo asignar el alumno",
+    "assigned": "Alumno asignado",
+    "noLinkedStudents": "Aún no tienes alumnos vinculados (solicitudes aceptadas)."
   },
   "agenda": {
     "title": "Programación de Sesiones de Orientación",

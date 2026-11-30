@@ -18,6 +18,7 @@ export const useMonitoringStore = defineStore('monitoring', () => {
     const tests = ref([]);
     const careerNames = ref({});
     const loaded = ref(false);
+    const loadedFor = ref(null);
     const errors = ref([]);
     const missingEndpoints = ref([]);
 
@@ -105,6 +106,30 @@ export const useMonitoringStore = defineStore('monitoring', () => {
             tasks: responses.tasks, favorites: responses.favorites
         }, tests.value.length);
         loaded.value = true;
+        loadedFor.value = String(psychologistId);
+    }
+
+    /** Loads once per psychologist, so another account in the same tab never sees cached students. */
+    async function ensureLoaded(psychologistId) {
+        if (!loaded.value || loadedFor.value !== String(psychologistId)) await fetchMonitoring(psychologistId);
+    }
+
+    /** Creates a real group owned by the authenticated psychologist (POST /student-groups). */
+    async function createGroup({ name, description = '' }) {
+        const response = await monitoringApi.createStudentGroup({ name: name.trim(), description: description.trim() });
+        const group = StudentGroupAssembler.toEntityFromResource(response.data);
+        groups.value = [...groups.value, group];
+        return group;
+    }
+
+    /** Moves a linked student to one of the psychologist's groups (PATCH /student-profiles/{id}). */
+    async function assignStudentToGroup(studentId, groupId) {
+        const student = getStudent(studentId);
+        if (!student?.profileId || !groupId) return false;
+        const response = await monitoringApi.patchStudentProfile(student.profileId, { groupId: Number(groupId) });
+        student.groupId = response.data?.groupId != null ? String(response.data.groupId) : String(groupId);
+        students.value = [...students.value];
+        return true;
     }
 
     function setFilter(filter) {
@@ -116,7 +141,7 @@ export const useMonitoringStore = defineStore('monitoring', () => {
         totalStudents, testsTaken, highRiskStudents, lowParticipationStudents, inconsistentStudents, inProgressStudents,
         filteredStudents,
         studentsOfGroup, getStudent, getTest, careerName, getGroup, groupComparison,
-        fetchMonitoring, setFilter
+        fetchMonitoring, ensureLoaded, setFilter, createGroup, assignStudentToGroup
     };
 });
 

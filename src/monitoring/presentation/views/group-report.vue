@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useToast } from 'primevue/usetoast';
 import { useIamStore } from '../../../iam/application/iam.store.js';
 import { useMonitoringStore } from '../../application/monitoring.store.js';
 import { GroupReport } from '../../domain/model/group-report.js';
@@ -11,11 +12,15 @@ const router = useRouter();
 const { t } = useI18n();
 const iamStore = useIamStore();
 const store = useMonitoringStore();
+const toast = useToast();
 const loading = ref(true);
 const selectedGroupIds = ref([]);
+const newGroup = ref({ name: '', description: '' });
+const creatingGroup = ref(false);
+const assigningStudentId = ref(null);
 
 onMounted(async () => {
-  if (!store.loaded) await store.fetchMonitoring(iamStore.currentUser.id);
+  await store.ensureLoaded(iamStore.currentUser.id);
   selectedGroupIds.value = store.groups.map(group => group.id);
   loading.value = false;
 });
@@ -24,6 +29,35 @@ const groupOptions = computed(() => store.groups.map(group => ({ label: group.na
 const comparison = computed(() => store.groupComparison(selectedGroupIds.value));
 const series = computed(() => comparison.value.map(item => ({ id: item.group.id, name: item.group.name, shares: item.shares })));
 const selectedStudents = computed(() => comparison.value.flatMap(item => item.students));
+const hasEvaluatedStudents = computed(() => selectedStudents.value.some(student => student.latestResult));
+
+async function createGroup() {
+  if (!newGroup.value.name.trim()) return;
+  creatingGroup.value = true;
+  try {
+    const group = await store.createGroup(newGroup.value);
+    selectedGroupIds.value = [...selectedGroupIds.value, group.id];
+    newGroup.value = { name: '', description: '' };
+    toast.add({ severity: 'success', summary: t('reports.groupCreated'), life: 2500 });
+  } catch (error) {
+    toast.add({ severity: 'error', summary: t('reports.groupCreateError'), detail: error?.response?.data?.detail, life: 4000 });
+  } finally {
+    creatingGroup.value = false;
+  }
+}
+
+async function assignGroup(student, groupId) {
+  if (!groupId || groupId === student.groupId) return;
+  assigningStudentId.value = student.studentId;
+  try {
+    await store.assignStudentToGroup(student.studentId, groupId);
+    toast.add({ severity: 'success', summary: t('reports.assigned'), life: 2000 });
+  } catch (error) {
+    toast.add({ severity: 'error', summary: t('reports.assignError'), detail: error?.response?.data?.detail, life: 4000 });
+  } finally {
+    assigningStudentId.value = null;
+  }
+}
 
 const demandedCareers = computed(() =>
     GroupReport.careerDemand(selectedStudents.value).slice(0, 5)
@@ -73,11 +107,14 @@ function organizeWorkshop() {
       <button type="button" class="np-btn report__export np-no-print" @click="exportReport">{{ $t('reports.export') }}</button>
     </section>
 
+    <p v-if="!loading && !store.groups.length" class="np-empty np-no-print">{{ $t('reports.noGroups') }}</p>
+
     <div class="report__grid">
       <section class="np-panel report__chart">
         <h1 class="report__title">{{ $t('reports.comparisonTitle') }}</h1>
-        <group-comparison-chart v-if="!loading" :series="series" />
-        <div v-else class="np-skeleton" style="height: 220px"></div>
+        <div v-if="loading" class="np-skeleton" style="height: 220px"></div>
+        <group-comparison-chart v-else-if="hasEvaluatedStudents" :series="series" />
+        <p v-else class="np-empty">{{ store.groups.length ? $t('reports.noStudentsInGroups') : $t('reports.noData') }}</p>
       </section>
 
       <section class="np-panel report__careers">
@@ -94,12 +131,41 @@ function organizeWorkshop() {
 
     <section class="report__findings">
       <h2>{{ $t('reports.findingsTitle') }}</h2>
-      <ul>
+      <ul v-if="hasEvaluatedStudents">
         <li v-for="(finding, i) in findings" :key="i">{{ finding }}</li>
       </ul>
+      <p v-else-if="!loading" class="np-empty">{{ $t('reports.noData') }}</p>
       <div class="report__findings-actions np-no-print">
-        <button type="button" class="np-btn report__workshop" @click="organizeWorkshop">{{ $t('reports.organizeWorkshop') }}</button>
+        <button type="button" class="np-btn report__workshop" :disabled="!selectedGroupIds.length" @click="organizeWorkshop">{{ $t('reports.organizeWorkshop') }}</button>
       </div>
+    </section>
+
+    <section class="np-panel report__groups np-no-print">
+      <h2>{{ $t('reports.manageGroups') }}</h2>
+      <form class="report__group-form" @submit.prevent="createGroup">
+        <input v-model="newGroup.name" class="report__input" maxlength="60" required :placeholder="$t('reports.groupName')" :aria-label="$t('reports.groupName')" />
+        <input v-model="newGroup.description" class="report__input" maxlength="200" :placeholder="$t('reports.groupDescription')" :aria-label="$t('reports.groupDescription')" />
+        <button type="submit" class="np-btn" :disabled="creatingGroup || !newGroup.name.trim()">{{ $t('reports.createGroup') }}</button>
+      </form>
+
+      <table v-if="store.students.length" class="report__students">
+        <thead>
+          <tr><th>{{ $t('reports.student') }}</th><th>{{ $t('reports.group') }}</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="student in store.students" :key="student.studentId">
+            <td>{{ student.fullName }}</td>
+            <td>
+              <select class="report__input" :value="student.groupId ?? ''" :disabled="!store.groups.length || assigningStudentId === student.studentId"
+                      :aria-label="$t('reports.group') + ' ' + student.fullName" @change="assignGroup(student, $event.target.value)">
+                <option value="" disabled>{{ $t('reports.noGroup') }}</option>
+                <option v-for="group in store.groups" :key="group.id" :value="group.id">{{ group.name }}</option>
+              </select>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p v-else-if="!loading" class="np-empty">{{ $t('reports.noLinkedStudents') }}</p>
     </section>
   </div>
 </template>
@@ -238,6 +304,47 @@ function organizeWorkshop() {
   border-radius: 0;
   font-family: var(--np-font-body);
   font-weight: 500;
+}
+
+.report__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+.report__groups h2 {
+  margin: 0;
+  font-family: var(--np-font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--np-ink);
+}
+
+.report__group-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report__input {
+  padding: 5px 8px;
+  border: 1px solid var(--np-border-strong);
+  background: var(--np-surface);
+  font-size: 12px;
+}
+
+.report__students {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.report__students th,
+.report__students td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--np-border);
+  text-align: left;
 }
 
 @media (max-width: 1000px) {

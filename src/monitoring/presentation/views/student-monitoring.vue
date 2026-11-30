@@ -27,7 +27,7 @@ const observation = ref('');
 const sending = ref(false);
 
 onMounted(async () => {
-  if (!store.loaded) await store.fetchMonitoring(iamStore.currentUser.id);
+  await store.ensureLoaded(iamStore.currentUser.id);
   const requested = typeof route.query.studentId === 'string' ? route.query.studentId : null;
   selectStudent(store.getStudent(requested)?.studentId ?? store.students[0]?.studentId ?? null);
   loading.value = false;

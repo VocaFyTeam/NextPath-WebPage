@@ -33,6 +33,7 @@ export class StudentOverviewAssembler {
                 const studentTasks = allTasks.filter(task => String(task.studentId) === studentId);
                 return new StudentOverview({
                     studentId,
+                    profileId: profile.id != null ? String(profile.id) : null,
                     firstName: user.firstName,
                     lastName: user.lastName,
                     avatarUrl: user.avatarUrl,

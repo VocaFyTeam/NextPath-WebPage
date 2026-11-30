@@ -6,10 +6,11 @@ import { RiskPolicy, STUDENT_FLAGS } from './risk-policy.js';
 export class StudentOverview {
 
     constructor({
-                    studentId, firstName = '', lastName = '', avatarUrl = '', groupId = null, flags = [], observation = '',
+                    studentId, profileId = null, firstName = '', lastName = '', avatarUrl = '', groupId = null, flags = [], observation = '',
                     lastActivityDate = '', results = [], totalTests = 0, completedTasks = 0, totalTasks = 0, favoriteCareerIds = []
                 }) {
         this.studentId = studentId;
+        this.profileId = profileId;
         this.firstName = firstName;
         this.lastName = lastName;
         this.avatarUrl = assetUrl(avatarUrl || '/images/avatars/student.svg');

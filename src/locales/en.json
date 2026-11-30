@@ -389,7 +389,21 @@
     "findingDominant": "{value}% of the students of {group} show strong preferences for the {first} and {second} areas.",
     "findingCompare": "Compared with {other}, {group} shows more interest in the {dimension} area.",
     "findingAction": "Recommended action: run a group workshop about the job market and curriculum of {career}.",
-    "organizeWorkshop": "Organize Group Workshop"
+    "organizeWorkshop": "Organize Group Workshop",
+    "noGroups": "You have no groups yet. Create one and assign your linked students to see statistics.",
+    "noStudentsInGroups": "The selected groups have no students with completed tests.",
+    "manageGroups": "Groups and students",
+    "groupName": "Group name",
+    "groupDescription": "Description (optional)",
+    "createGroup": "Create group",
+    "groupCreated": "Group created",
+    "groupCreateError": "The group could not be created",
+    "student": "Student",
+    "group": "Group",
+    "noGroup": "No group",
+    "assignError": "The student could not be assigned",
+    "assigned": "Student assigned",
+    "noLinkedStudents": "You have no linked students yet (accepted requests)."
   },
   "agenda": {
     "title": "Guidance Sessions Schedule",

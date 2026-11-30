@@ -55,7 +55,12 @@ export class MonitoringApi extends BaseApi {
         return this.#studentGroupsEndpoint.getAll({ psychologistId });
     }
 
-    /** @returns {Promise<import('axios').AxiosResponse>} Every student user. */
+    /** @param {{name: string, description: string}} resource @returns {Promise<import('axios').AxiosResponse>} */
+    createStudentGroup(resource) {
+        return this.#studentGroupsEndpoint.create(resource);
+    }
+
+    /** @returns {Promise<import('axios').AxiosResponse>} Students linked to the authenticated psychologist. */
     getStudents() {
         return this.#usersEndpoint.getAll({ role: 'student' });
     }

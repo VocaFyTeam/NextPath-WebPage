@@ -37,7 +37,7 @@ onMounted(async () => {
   const psychologistId = iamStore.currentUser.id;
   await Promise.all([
     store.fetchPsychologistSessions(psychologistId),
-    monitoringStore.loaded ? null : monitoringStore.fetchMonitoring(psychologistId),
+    monitoringStore.ensureLoaded(psychologistId),
     // Sessions can only be scheduled with students that have an ACTIVE link (the API enforces it too).
     isPlatformAuth ? linkingStore.fetchMyLinks() : null
   ]);
