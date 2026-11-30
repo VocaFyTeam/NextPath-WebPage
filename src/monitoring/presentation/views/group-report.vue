@@ -63,7 +63,6 @@ const demandedCareers = computed(() =>
     GroupReport.careerDemand(selectedStudents.value).slice(0, 5)
         .map(item => ({ ...item, name: store.careerName(item.careerId) })));
 
-/** "Hallazgos clave y conclusiones" generated from the data. */
 const findings = computed(() => {
   const items = [];
   const [first, second] = comparison.value;
@@ -83,7 +82,6 @@ const findings = computed(() => {
   return items;
 });
 
-// Keep at least one group selected.
 watch(selectedGroupIds, (value, oldValue) => {
   if (!value.length && oldValue?.length) selectedGroupIds.value = [oldValue[0]];
 });
@@ -156,7 +154,7 @@ function organizeWorkshop() {
           <tr v-for="student in store.students" :key="student.studentId">
             <td>{{ student.fullName }}</td>
             <td>
-              <select class="report__input" :value="student.groupId ?? ''" :disabled="!store.groups.length || assigningStudentId === student.studentId"
+              <select class="report__input" :value="student.groupId ?? ''" :disabled="!store.groups.length || !student.profileId || assigningStudentId === student.studentId"
                       :aria-label="$t('reports.group') + ' ' + student.fullName" @change="assignGroup(student, $event.target.value)">
                 <option value="" disabled>{{ $t('reports.noGroup') }}</option>
                 <option v-for="group in store.groups" :key="group.id" :value="group.id">{{ group.name }}</option>
